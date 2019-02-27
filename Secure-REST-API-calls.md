@@ -31,7 +31,6 @@ class Constants {
         val tokenPrefix = "Bearer "
         val headerString = "Authorization"
         val signUpUrl = "/users"
-        val tokenSecret = "QWEDSaskdf842#$%"
     }
 }
 ```
