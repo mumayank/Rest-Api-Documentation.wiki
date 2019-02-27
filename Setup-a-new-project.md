@@ -116,3 +116,10 @@ Wherever you want to use repository (generally your API class), define on class 
 @Autowired
 XxxRepository xxxRepository;
 ```
+
+***
+
+### Throw custom exception
+```kotlin
+throw Exception("Invalid request. Please provide email id.")
+```
