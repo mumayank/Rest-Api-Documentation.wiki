@@ -14,10 +14,18 @@ Add in `dependencies` tag:
 
 ***
 
+### Add in application.properties file:
+```java
+tokenSecret=QWEDSaskdf842#$%
+```
+
+***
+
 ### Constants file
 
 ```kotlin
 class Constants {
+
     companion object {
 
         private val oneSecond = 1000.toLong()
@@ -31,6 +39,10 @@ class Constants {
         val tokenPrefix = "Bearer "
         val headerString = "Authorization"
         val signUpUrl = "/users"
+
+        fun getTokenSecret(applicationContext: ApplicationContext): String {
+            return applicationContext.environment.getProperty("tokenSecret") ?: ""
+        }
     }
 }
 ```
@@ -90,7 +102,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
                             chain.doFilter(request, response);
                             return;
                         }
-        
+
                         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = getAuthentication(request);
                         SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
                         chain.doFilter(request, response);
@@ -133,7 +145,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
                 String token = Jwts.builder()
                         .setSubject(username)
                         .setExpiration(new Date(System.currentTimeMillis() + Constants.Companion.getExpiryTime()))
-                        .signWith(SignatureAlgorithm.HS512, Constants.Companion.getTokenSecret())
+                        .signWith(SignatureAlgorithm.HS512, Constants.Companion.getTokenSecret(getApplicationContext()))
                         .compact();
 
                 response.addHeader(Constants.Companion.getHeaderString(), Constants.Companion.getTokenPrefix() + token);
@@ -149,7 +161,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
         if (token != null) {
             token = token.replace(Constants.Companion.getTokenPrefix(), "");
             String user = Jwts.parser()
-                    .setSigningKey(Constants.Companion.getTokenSecret())
+                    .setSigningKey(Constants.Companion.getTokenSecret(getApplicationContext()))
                     .parseClaimsJws(token)
                     .getBody()
                     .getSubject();
