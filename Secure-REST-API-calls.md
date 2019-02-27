@@ -80,7 +80,8 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.POST, Constants.Companion.getSignUpUrl()).permitAll()
                 .anyRequest().authenticated()
-                .and().addFilter(getAuthenticationFilter())
+                .and()
+                .addFilter(getAuthenticationFilter())
                 .addFilter(new BasicAuthenticationFilter(authenticationManager()) {
                     @Override
                     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
@@ -90,12 +91,14 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
                             chain.doFilter(request, response);
                             return;
                         }
-
+        
                         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = getAuthentication(request);
                         SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
                         chain.doFilter(request, response);
                     }
-                });
+                })
+                .sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     }
 
     @Override
